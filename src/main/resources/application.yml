@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: resume-analysis-helper
+  profiles:
+    active: local
