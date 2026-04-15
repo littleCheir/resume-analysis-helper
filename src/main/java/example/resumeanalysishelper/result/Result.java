@@ -1,13 +1,20 @@
 package example.resumeanalysishelper.result;
 
 import example.resumeanalysishelper.constant.StatusCode;
-import okhttp3.internal.http2.ErrorCode;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Getter;
 
+@Schema(description = "全局统一响应体")
+@Getter
 public class Result<T> {
 
+    @Schema(description = "状态码")
+    private final int code;
 
-    private final Integer code;
+    @Schema(description = "返回消息")
     private final String message;
+
+    @Schema(description = "响应数据")
     private final T data;
 
     private Result(Integer code, String message, T data) {
@@ -38,12 +45,6 @@ public class Result<T> {
 
     public static <T> Result<T> error(Integer code, String message) {
         return new Result<>(code, message, null);
-    }
-
-    // ========== 辅助方法 ==========
-
-    public boolean isSuccess() {
-        return StatusCode.SUCCESS == this.code;
     }
 
 }
