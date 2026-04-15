@@ -1,6 +1,5 @@
 package example.resumeanalysishelper.controller;
 
-import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -17,10 +16,10 @@ public class Query {
     }
 
     @GetMapping("/query")
-    public String query() {
+    public String query(String userPrompt) {
         System.out.println("query");
         return chatClient.prompt()
-                .user("你好，请简要介绍一下你自己，50字以内")
+                .user(userPrompt)
                 .call()
                 .content();
     }
