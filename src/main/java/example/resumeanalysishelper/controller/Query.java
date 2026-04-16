@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -18,15 +19,16 @@ public class Query {
 
     private final ChatClient chatClient;
 
-    public Query(ChatClient.Builder chatClient) {
-        this.chatClient = chatClient.build();
+    public Query(ChatClient chatClient) {
+        this.chatClient = chatClient;
     }
 
     @GetMapping("/query")
     @Operation(summary = "查询")
-    public Result<String> query(String userPrompt) {
+    public Result<String> query(String userPrompt, Integer id) {
         System.out.println("query");
         return Result.success(chatClient.prompt()
+                .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, id))
                 .user(userPrompt)
                 .call()
                 .content());
