@@ -1,7 +1,8 @@
-package example.resumeanalysishelper.pojo.mapper;
+package example.resumeanalysishelper.mapper;
 
 import example.resumeanalysishelper.pojo.entity.AnalysisReport;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.Mapper;
 
 /**
  * <p>
@@ -11,6 +12,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
  * @author 小凳子
  * @since 2026-04-16
  */
+@Mapper
 public interface AnalysisReportMapper extends BaseMapper<AnalysisReport> {
 
 }

@@ -1,4 +1,4 @@
-package example.resumeanalysishelper.pojo.service;
+package example.resumeanalysishelper.service;
 
 import example.resumeanalysishelper.pojo.entity.Resume;
 import com.baomidou.mybatisplus.extension.service.IService;

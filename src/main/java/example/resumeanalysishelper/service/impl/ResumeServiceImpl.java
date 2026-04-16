@@ -1,8 +1,8 @@
-package example.resumeanalysishelper.pojo.service.impl;
+package example.resumeanalysishelper.service.impl;
 
 import example.resumeanalysishelper.pojo.entity.Resume;
-import example.resumeanalysishelper.pojo.mapper.ResumeMapper;
-import example.resumeanalysishelper.pojo.service.IResumeService;
+import example.resumeanalysishelper.mapper.ResumeMapper;
+import example.resumeanalysishelper.service.IResumeService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
