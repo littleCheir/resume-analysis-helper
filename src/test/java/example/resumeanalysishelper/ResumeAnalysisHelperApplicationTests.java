@@ -5,12 +5,16 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.StringRedisTemplate;
 
 @SpringBootTest
 class ResumeAnalysisHelperApplicationTests {
 
     @Autowired
     private ChatClient chatClient;
+    @Autowired
+    private StringRedisTemplate stringRedisTemplate;
 
     @Test
     void contextLoads() {
@@ -31,6 +35,11 @@ class ResumeAnalysisHelperApplicationTests {
                 .content();
 
         System.out.println("【第二轮】AI: " + response2);
+    }
+
+    @Test
+    void testRedis() {
+        stringRedisTemplate.opsForValue().set("name", "张三");
     }
 
 }

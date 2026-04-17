@@ -22,7 +22,7 @@ import java.util.UUID;
 public class FileServiceImpl implements IFileService {
 
     // 允许的文件类型
-    private final String ALLOW_FILE_FORMAT = ".md";
+    private final String ALLOW_FILE_FORMAT = ".pdf";
     // 时间格式
     private final SimpleDateFormat DATA_FORMAT = new SimpleDateFormat("yyyy-MM-dd");
 
@@ -37,7 +37,7 @@ public class FileServiceImpl implements IFileService {
         // 限定文件类型
         String originalFilename = file.getOriginalFilename();
         if (originalFilename == null || !originalFilename.endsWith(ALLOW_FILE_FORMAT)) {
-            return Result.error("请上传md文件");
+            return Result.error("请上传pdf文件");
         }
         // 构建文件
         String uuid = UUID.randomUUID().toString().replace("-", "");
