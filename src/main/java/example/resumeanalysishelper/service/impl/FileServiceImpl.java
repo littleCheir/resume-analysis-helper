@@ -2,11 +2,13 @@ package example.resumeanalysishelper.service.impl;
 
 import example.resumeanalysishelper.constant.FileStatus;
 import example.resumeanalysishelper.pojo.entity.Resume;
+import example.resumeanalysishelper.redis.RedisStreamProducer;
 import example.resumeanalysishelper.result.Result;
 import example.resumeanalysishelper.service.IFileService;
 import example.resumeanalysishelper.service.IResumeService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.connection.stream.RecordId;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -27,6 +29,7 @@ public class FileServiceImpl implements IFileService {
     private final SimpleDateFormat DATA_FORMAT = new SimpleDateFormat("yyyy-MM-dd");
 
     private final IResumeService resumeService;
+    private final RedisStreamProducer redisStreamProducer;
 
     @Override
     public Result<String> upload(MultipartFile file) {
@@ -57,6 +60,10 @@ public class FileServiceImpl implements IFileService {
             file.transferTo(newFile);
             // 数据库中插入resume
             resumeService.save(resume);
+            // 将任务添加到队列中，然后直接返回resume的id，让前端轮询查询结果
+            log.info("添加任务到队列中，resumeId: {}", resume.getId());
+            redisStreamProducer.addTaskToQueue(resume.getId());
+            log.info("任务添加成功，resumeId: {}", resume.getId());
 
             return Result.success(resume.getId());
         } catch (Exception e) {

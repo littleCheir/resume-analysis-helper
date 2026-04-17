@@ -1,5 +1,6 @@
 package example.resumeanalysishelper;
 
+import example.resumeanalysishelper.constant.RedisConstant;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.memory.ChatMemory;
@@ -7,6 +8,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
+
+import java.util.Map;
 
 @SpringBootTest
 class ResumeAnalysisHelperApplicationTests {
@@ -39,7 +42,9 @@ class ResumeAnalysisHelperApplicationTests {
 
     @Test
     void testRedis() {
-        stringRedisTemplate.opsForValue().set("name", "张三");
+        // 1. 验证能否立即读出
+        stringRedisTemplate.opsForStream().add(RedisConstant.STREAM_KEY,
+                Map.of("resume_id", "Test"));
     }
 
 }
