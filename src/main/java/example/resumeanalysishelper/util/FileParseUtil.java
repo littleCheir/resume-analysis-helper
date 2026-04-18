@@ -8,15 +8,14 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
 @Slf4j
-@Component
-public class FileParseService {
+public class FileParseUtil {
 
     /**
      * 解析.md文档
      * @param file
      * @return
      */
-    public String getMarkdownFileContent(MultipartFile file) {
+    public static String getMarkdownFileContent(MultipartFile file) {
         try {
             return new String(file.getBytes(), StandardCharsets.UTF_8);
         } catch (IOException e) {
