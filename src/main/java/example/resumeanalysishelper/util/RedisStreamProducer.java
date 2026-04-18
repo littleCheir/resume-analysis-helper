@@ -1,4 +1,4 @@
-package example.resumeanalysishelper.redis;
+package example.resumeanalysishelper.util;
 
 import example.resumeanalysishelper.constant.RedisConstant;
 import lombok.RequiredArgsConstructor;

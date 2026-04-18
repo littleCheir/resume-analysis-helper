@@ -2,13 +2,13 @@ package example.resumeanalysishelper.service.impl;
 
 import example.resumeanalysishelper.constant.FileStatus;
 import example.resumeanalysishelper.pojo.entity.Resume;
-import example.resumeanalysishelper.redis.RedisStreamProducer;
+import example.resumeanalysishelper.util.FileParseService;
+import example.resumeanalysishelper.util.RedisStreamProducer;
 import example.resumeanalysishelper.result.Result;
 import example.resumeanalysishelper.service.IFileService;
 import example.resumeanalysishelper.service.IResumeService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.connection.stream.RecordId;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -24,12 +24,13 @@ import java.util.UUID;
 public class FileServiceImpl implements IFileService {
 
     // 允许的文件类型
-    private final String ALLOW_FILE_FORMAT = ".pdf";
+    private final String ALLOW_FILE_FORMAT = ".md";
     // 时间格式
     private final SimpleDateFormat DATA_FORMAT = new SimpleDateFormat("yyyy-MM-dd");
 
     private final IResumeService resumeService;
     private final RedisStreamProducer redisStreamProducer;
+    private final FileParseService fileParseService;
 
     @Override
     public Result<String> upload(MultipartFile file) {
@@ -38,19 +39,24 @@ public class FileServiceImpl implements IFileService {
             return Result.error("文件不能为空");
         }
         // 限定文件类型
+        // todo 拓展文件类型
         String originalFilename = file.getOriginalFilename();
         if (originalFilename == null || !originalFilename.endsWith(ALLOW_FILE_FORMAT)) {
-            return Result.error("请上传pdf文件");
+            return Result.error("请上传md文件");
         }
         // 构建文件
         String uuid = UUID.randomUUID().toString().replace("-", "");
         String fileName = DATA_FORMAT.format(new Date()) + "_" + uuid + "_" + originalFilename;
+        // todo 将文件路径改为相对路径
         File newFile = new File("D:\\program\\idea\\resume-analysis-helper\\src\\main\\resources\\resume\\" + fileName);
+        //解析文档
+        String content = fileParseService.getMarkdownFileContent(file);
         // 构建resume对象
         Resume resume = Resume.builder()
                 .id("res_" + uuid)
                 .originalFilename(originalFilename)
                 .filePath(newFile.getAbsolutePath())
+                .content(content)
                 .createdTime(LocalDateTime.now())
                 .updatedTime(LocalDateTime.now())
                 .status(FileStatus.PENDING)
@@ -61,9 +67,7 @@ public class FileServiceImpl implements IFileService {
             // 数据库中插入resume
             resumeService.save(resume);
             // 将任务添加到队列中，然后直接返回resume的id，让前端轮询查询结果
-            log.info("添加任务到队列中，resumeId: {}", resume.getId());
             redisStreamProducer.addTaskToQueue(resume.getId());
-            log.info("任务添加成功，resumeId: {}", resume.getId());
 
             return Result.success(resume.getId());
         } catch (Exception e) {
