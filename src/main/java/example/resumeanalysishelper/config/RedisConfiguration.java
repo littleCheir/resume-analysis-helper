@@ -90,7 +90,7 @@ public class RedisConfiguration {
                         // 调用Service业务逻辑处理AI调用
                         log.info("开始处理任务：{}", resumeId);
                         // 调用Service业务逻辑处理，使用resumeId为会话id
-                        System.out.println(aiService.query(resumeContent, resumeId));
+                        aiService.query(resumeContent, resumeId);
 
                         // 手动确认消息处理成功
                         // 只有确认后，Redis 才会将该消息从 Pending 列表移除

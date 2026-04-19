@@ -10,7 +10,7 @@ import org.apache.ibatis.annotations.Mapper;
  * </p>
  *
  * @author 小凳子
- * @since 2026-04-16
+ * @since 2026-04-19
  */
 @Mapper
 public interface AnalysisReportMapper extends BaseMapper<AnalysisReport> {

@@ -12,7 +12,7 @@ import org.springframework.stereotype.Service;
  * </p>
  *
  * @author 小凳子
- * @since 2026-04-16
+ * @since 2026-04-19
  */
 @Service
 public class AnalysisReportServiceImpl extends ServiceImpl<AnalysisReportMapper, AnalysisReport> implements IAnalysisReportService {

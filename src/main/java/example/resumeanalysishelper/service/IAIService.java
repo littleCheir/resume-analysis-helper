@@ -2,6 +2,6 @@ package example.resumeanalysishelper.service;
 
 public interface IAIService {
 
-    String query(String resumeText, String id);
+    void query(String resumeText, String id);
 
 }
