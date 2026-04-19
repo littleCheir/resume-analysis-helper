@@ -1,4 +1,4 @@
-package example.resumeanalysishelper.result;
+package example.resumeanalysishelper.pojo.result;
 
 import example.resumeanalysishelper.constant.StatusCode;
 import io.swagger.v3.oas.annotations.media.Schema;

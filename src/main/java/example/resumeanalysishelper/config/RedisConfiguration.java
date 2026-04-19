@@ -1,6 +1,9 @@
 package example.resumeanalysishelper.config;
 
 import example.resumeanalysishelper.constant.RedisConstant;
+import example.resumeanalysishelper.pojo.entity.Resume;
+import example.resumeanalysishelper.service.IAIService;
+import example.resumeanalysishelper.service.IResumeService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
@@ -29,6 +32,8 @@ import java.util.concurrent.Executors;
 public class RedisConfiguration {
 
     private final StringRedisTemplate redisTemplate;
+    private final IAIService aiService;
+    private final IResumeService resumeService;
 
     /**
      * 创建 StreamMessageListenerContainer
@@ -77,12 +82,15 @@ public class RedisConfiguration {
         StreamListener<String, MapRecord<String, String, String>> listener =
                 message -> {
                     try {
-                        // 从消息体中获取 resume_id
-                        String resumeId = message.getValue().get("resume_id");
-                        log.info("[Consumer {}] 收到任务，简历ID: {}", consumerName, resumeId);
+                        // 从消息体中获取 resume_id 与 resume_text
+                        String resumeId = message.getValue().get("resumeId");
+                        String resumeContent = message.getValue().get("resumeContent");
+                        log.info("[Consumer {}] 收到任务，简历ID: {}，内容: {}", consumerName, resumeId, resumeContent);
 
-                        // todo 调用Service业务逻辑处理AI调用
+                        // 调用Service业务逻辑处理AI调用
                         log.info("开始处理任务：{}", resumeId);
+                        // 调用Service业务逻辑处理，使用resumeId为会话id
+                        System.out.println(aiService.query(resumeContent, resumeId));
 
                         // 手动确认消息处理成功
                         // 只有确认后，Redis 才会将该消息从 Pending 列表移除

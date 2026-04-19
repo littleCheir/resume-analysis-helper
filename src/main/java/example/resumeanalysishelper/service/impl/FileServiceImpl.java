@@ -4,7 +4,7 @@ import example.resumeanalysishelper.constant.FileStatus;
 import example.resumeanalysishelper.pojo.entity.Resume;
 import example.resumeanalysishelper.util.FileParseUtil;
 import example.resumeanalysishelper.redis.RedisStreamProducer;
-import example.resumeanalysishelper.result.Result;
+import example.resumeanalysishelper.pojo.result.Result;
 import example.resumeanalysishelper.service.IFileService;
 import example.resumeanalysishelper.service.IResumeService;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +16,7 @@ import java.io.File;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.util.Date;
+import java.util.Map;
 import java.util.UUID;
 
 @Slf4j
@@ -66,7 +67,11 @@ public class FileServiceImpl implements IFileService {
             // 数据库中插入resume
             resumeService.save(resume);
             // 将任务添加到队列中，然后直接返回resume的id，让前端轮询查询结果
-            redisStreamProducer.addTaskToQueue(resume.getId());
+            Map<String, String> taskMap = Map.of(
+                    "resumeId", resume.getId(),
+                    "resumeContent", content
+            );
+            redisStreamProducer.addTaskToQueue(taskMap);
 
             return Result.success(resume.getId());
         } catch (Exception e) {

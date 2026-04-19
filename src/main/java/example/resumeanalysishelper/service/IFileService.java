@@ -1,6 +1,6 @@
 package example.resumeanalysishelper.service;
 
-import example.resumeanalysishelper.result.Result;
+import example.resumeanalysishelper.pojo.result.Result;
 import org.springframework.web.multipart.MultipartFile;
 
 public interface IFileService {

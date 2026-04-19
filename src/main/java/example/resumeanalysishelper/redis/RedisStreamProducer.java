@@ -21,13 +21,13 @@ public class RedisStreamProducer {
     /**
      * 生产者将任务添加到队列中
      */
-    public void addTaskToQueue(String resumeId) {
+    public void addTaskToQueue(Map<String, String> task) {
         // 添加任务到队列中
         // todo 设置队列最大长度
         try {
             stringRedisTemplate.opsForStream().add(
                     RedisConstant.STREAM_KEY,
-                    Map.of("resume_id", resumeId)
+                    task
             );
         } catch (Exception e) {
             log.error("添加任务到队列失败", e);
