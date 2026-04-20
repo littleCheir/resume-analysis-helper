@@ -169,6 +169,17 @@
             <artifactId>spring-rabbit</artifactId>
         </dependency>
 
+        <!-- ========== PDF解析依赖 ========== -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-pdf-document-reader</artifactId>
+        </dependency>
+        <!-- ========== MarkDown解析依赖 ========== -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-markdown-document-reader</artifactId>
+        </dependency>
+
     </dependencies>
 
     <build>

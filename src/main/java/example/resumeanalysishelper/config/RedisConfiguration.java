@@ -85,7 +85,7 @@ public class RedisConfiguration {
                         // 从消息体中获取 resume_id 与 resume_text
                         String resumeId = message.getValue().get("resumeId");
                         String resumeContent = message.getValue().get("resumeContent");
-                        log.info("[Consumer {}] 收到任务，简历ID: {}，内容: {}", consumerName, resumeId, resumeContent);
+                        log.info("[Consumer {}] 收到任务，简历ID: {}", consumerName, resumeId);
 
                         // 调用Service业务逻辑处理AI调用
                         log.info("开始处理任务：{}", resumeId);

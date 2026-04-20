@@ -8,6 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.prompt.PromptTemplate;
+import org.springframework.ai.vectorstore.pgvector.PgVectorStore;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Service;
 
@@ -20,17 +21,24 @@ public class AIServiceImpl implements IAIService {
 
     private final ChatClient chatClient;
     private final PromptTemplate userPromptTemplate;
+    private final PromptTemplate systemPromptTemplate;
     private final IAnalysisReportService analysisReportService;
+    private final PgVectorStore pgvectorStore;
 
     public AIServiceImpl(ChatClient chatClient,
                          ResourceLoader resourceLoader,
-                         IAnalysisReportService analysisReportService) {
+                         IAnalysisReportService analysisReportService,
+                         PgVectorStore pgvectorStore) {
         this.chatClient = chatClient;
         // 加载外部文件为用户提示词
         this.userPromptTemplate = new PromptTemplate(
                 resourceLoader.getResource("classpath:static/UserPrompt.st")
         );
+        this.systemPromptTemplate = new PromptTemplate(
+                resourceLoader.getResource("classpath:static/SystemPrompt.st")
+        );
         this.analysisReportService = analysisReportService;
+        this.pgvectorStore = pgvectorStore;
     }
 
     /**
@@ -47,12 +55,20 @@ public class AIServiceImpl implements IAIService {
         Map<String, Object> variables = Map.of("resumeText", resumeText);
         String userPrompt = userPromptTemplate.render(variables);
 
+        // 加载系统提示词，为占位符填充相似简历
+        String similarText = pgvectorStore.similaritySearch(resumeText).getFirst().getFormattedContent();
+        Map<String, Object> variables2 = Map.of("similarText", similarText);
+        String systemPrompt = systemPromptTemplate.render(variables2);
+
         try {
             String analysis = chatClient.prompt()
                     .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, id))
+                    .system(systemPrompt)
                     .user(userPrompt)
                     .call()
                     .content();
+
+            log.info("AI分析结果：{}", analysis);
 
             // 将响应结果保存转换为AnalysisReport对象，并保存到数据库中
             AnalysisReport analysisReport = JSON.parseObject(analysis, AnalysisReport.class);

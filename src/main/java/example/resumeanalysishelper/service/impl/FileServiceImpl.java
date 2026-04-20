@@ -1,14 +1,16 @@
 package example.resumeanalysishelper.service.impl;
 
+import example.resumeanalysishelper.component.FileParseService;
 import example.resumeanalysishelper.constant.FileStatus;
 import example.resumeanalysishelper.pojo.entity.Resume;
-import example.resumeanalysishelper.util.FileParseUtil;
 import example.resumeanalysishelper.redis.RedisStreamProducer;
 import example.resumeanalysishelper.pojo.result.Result;
 import example.resumeanalysishelper.service.IFileService;
 import example.resumeanalysishelper.service.IResumeService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.ai.document.Document;
+import org.springframework.ai.vectorstore.pgvector.PgVectorStore;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -16,6 +18,7 @@ import java.io.File;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -31,6 +34,8 @@ public class FileServiceImpl implements IFileService {
 
     private final IResumeService resumeService;
     private final RedisStreamProducer redisStreamProducer;
+    private final FileParseService fileParseService;
+    private final PgVectorStore pgVectorStore;
 
     @Override
     public Result<String> upload(MultipartFile file) {
@@ -50,10 +55,15 @@ public class FileServiceImpl implements IFileService {
         // todo 将文件路径改为相对路径
         File newFile = new File("D:\\program\\idea\\resume-analysis-helper\\src\\main\\resources\\resume\\" + fileName);
         //解析文档
-        String content = FileParseUtil.getMarkdownFileContent(file);
+        Document documents = fileParseService.getDocsFromMD(file, fileName);
+        if(documents == null) {
+            return Result.error("文件解析失败");
+        }
+        // 获取用户简历内容
+        String content = documents.getFormattedContent();
         // 构建resume对象
         Resume resume = Resume.builder()
-                .id("res_" + uuid)
+                .id(fileName)
                 .originalFilename(originalFilename)
                 .filePath(newFile.getAbsolutePath())
                 .content(content)

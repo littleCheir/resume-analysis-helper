@@ -4,15 +4,22 @@ import com.alibaba.fastjson.JSON;
 import example.resumeanalysishelper.constant.RedisConstant;
 import example.resumeanalysishelper.pojo.entity.AnalysisReport;
 import example.resumeanalysishelper.service.IAnalysisReportService;
+import example.resumeanalysishelper.component.FileParseService;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.memory.ChatMemory;
+import org.springframework.ai.document.Document;
+import org.springframework.ai.vectorstore.pgvector.PgVectorStore;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 
 @SpringBootTest
@@ -24,6 +31,10 @@ class ResumeAnalysisHelperApplicationTests {
     private StringRedisTemplate stringRedisTemplate;
     @Autowired
     private IAnalysisReportService analysisReportService;
+    @Autowired
+    private PgVectorStore pgVectorStore;
+    @Autowired
+    private FileParseService fileParseService;
 
     @Test
     void contextLoads() {
@@ -73,6 +84,44 @@ class ResumeAnalysisHelperApplicationTests {
         analysisReport.setId("an-" + "Test");
         analysisReport.setFullReportText(a);
         analysisReportService.save(analysisReport);
+    }
+
+    @Test
+    void testConvertPDF() throws IOException {
+        // 加载文件
+        ClassPathResource resource = new ClassPathResource("resume/test.pdf");
+        MultipartFile multipartFile = new MockMultipartFile(
+                "test.pdf",
+                resource.getFilename(),
+                "application/pdf",
+                resource.getInputStream()
+        );
+        List<Document> docs = fileParseService.getDocsFromPdf(multipartFile);
+        // 写入向量数据库，会自动调用向量模型，生成向量，然后存入向量数据库中
+        pgVectorStore.add(docs);
+        // 检索向量数据库，返回结果
+        List<Document> result = pgVectorStore.similaritySearch("帮我返回第八轮对话的内容");
+
+        for (Document document : result) {
+            System.out.println(document.getId());
+            System.out.println(document.getScore());
+            System.out.println(document.getText());
+        }
+    }
+
+    @Test
+    void testConvertMD() throws IOException {
+        // 加载文件
+        ClassPathResource resource = new ClassPathResource("resume/95.md");
+        MultipartFile multipartFile = new MockMultipartFile(
+                "95.md",
+                resource.getFilename(),
+                "application/md",
+                resource.getInputStream()
+        );
+        Document docs = fileParseService.getDocsFromMD(multipartFile, "test.md");
+        System.out.println(docs.getText());
+        pgVectorStore.add(List.of(docs));
     }
 
 }
