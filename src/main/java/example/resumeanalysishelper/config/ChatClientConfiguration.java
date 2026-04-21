@@ -1,6 +1,7 @@
 package example.resumeanalysishelper.config;
 
 import com.alibaba.cloud.ai.dashscope.spec.DashScopeModel;
+import example.resumeanalysishelper.tools.DateTimeTool;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
@@ -33,6 +34,7 @@ public class ChatClientConfiguration {
     public ChatClient chatClient(ChatClient.Builder builder, ChatMemory chatMemory) {
         return builder
                 .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
+                .defaultTools(new DateTimeTool())
                 .build();
     }
 

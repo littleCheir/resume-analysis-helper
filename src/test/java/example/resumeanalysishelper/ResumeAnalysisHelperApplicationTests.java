@@ -5,6 +5,7 @@ import example.resumeanalysishelper.constant.RedisConstant;
 import example.resumeanalysishelper.pojo.entity.AnalysisReport;
 import example.resumeanalysishelper.service.IAnalysisReportService;
 import example.resumeanalysishelper.component.FileParseService;
+import example.resumeanalysishelper.tools.DateTimeTool;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.memory.ChatMemory;
@@ -122,6 +123,18 @@ class ResumeAnalysisHelperApplicationTests {
         Document docs = fileParseService.getDocsFromMD(multipartFile, "test.md");
         System.out.println(docs.getText());
         pgVectorStore.add(List.of(docs));
+    }
+
+    @Test
+    void testFunctionCalling() {
+        // 第一轮
+        String response1 = chatClient.prompt()
+                .user("帮我查一下java后端职位的要求")
+                .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, 23))
+                .call()
+                .content();
+
+        System.out.println("AI: " + response1);
     }
 
 }
