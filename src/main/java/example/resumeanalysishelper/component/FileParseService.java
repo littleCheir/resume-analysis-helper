@@ -1,5 +1,6 @@
 package example.resumeanalysishelper.component;
 
+import example.resumeanalysishelper.common.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.document.Document;
@@ -45,7 +46,7 @@ public class FileParseService {
             return document;
         } catch (Exception e) {
             log.info("md文档解析失败");
-            return null;
+            throw new BusinessException("文件解析失败");
         }
     }
 

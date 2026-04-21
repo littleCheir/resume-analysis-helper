@@ -1,5 +1,6 @@
 package example.resumeanalysishelper.redis;
 
+import example.resumeanalysishelper.common.exception.BusinessException;
 import example.resumeanalysishelper.constant.RedisConstant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -31,6 +32,7 @@ public class RedisStreamProducer {
             );
         } catch (Exception e) {
             log.error("添加任务到队列失败", e);
+            throw new BusinessException("添加任务到队列失败");
         }
     }
 

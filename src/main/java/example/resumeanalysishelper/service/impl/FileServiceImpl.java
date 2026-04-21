@@ -1,5 +1,6 @@
 package example.resumeanalysishelper.service.impl;
 
+import example.resumeanalysishelper.common.exception.BusinessException;
 import example.resumeanalysishelper.component.FileParseService;
 import example.resumeanalysishelper.constant.FileStatus;
 import example.resumeanalysishelper.pojo.entity.Resume;
@@ -56,9 +57,6 @@ public class FileServiceImpl implements IFileService {
         File newFile = new File("D:\\program\\idea\\resume-analysis-helper\\src\\main\\resources\\resume\\" + fileName);
         //解析文档
         Document documents = fileParseService.getDocsFromMD(file, fileName);
-        if(documents == null) {
-            return Result.error("文件解析失败");
-        }
         // 获取用户简历内容
         String content = documents.getFormattedContent();
         // 构建resume对象
@@ -100,7 +98,7 @@ public class FileServiceImpl implements IFileService {
                 resumeService.removeById(resumeId);  // 尝试删除记录
             }
             log.info("删除文件的所有记录");
-            return Result.error("文件保存失败");
+            throw new BusinessException("文件保存失败");
         }
     }
 

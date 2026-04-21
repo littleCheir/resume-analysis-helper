@@ -1,6 +1,7 @@
 package example.resumeanalysishelper.service.impl;
 
 import com.alibaba.fastjson.JSON;
+import example.resumeanalysishelper.common.exception.BusinessException;
 import example.resumeanalysishelper.pojo.entity.AnalysisReport;
 import example.resumeanalysishelper.service.IAIService;
 import example.resumeanalysishelper.service.IAnalysisReportService;
@@ -79,6 +80,7 @@ public class AIServiceImpl implements IAIService {
             analysisReportService.save(analysisReport);
         } catch (Exception e) {
             log.error("调用AI分析简历失败", e);
+            throw new BusinessException("调用AI分析简历失败");
         }
     }
 
