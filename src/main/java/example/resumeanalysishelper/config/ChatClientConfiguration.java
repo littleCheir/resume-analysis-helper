@@ -10,7 +10,9 @@ import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.ai.chat.memory.repository.jdbc.JdbcChatMemoryRepository;
 import org.springframework.ai.chat.prompt.PromptTemplate;
+import org.springframework.ai.rag.retrieval.search.VectorStoreDocumentRetriever;
 import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.ai.vectorstore.VectorStoreRetriever;
 import org.springframework.ai.vectorstore.pgvector.PgVectorStore;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -22,6 +24,17 @@ import org.springframework.core.io.ResourceLoader;
 public class ChatClientConfiguration {
 
     private final JdbcChatMemoryRepository jdbcChatMemoryRepository;
+    private final PgVectorStore pgVectorStore;
+
+    @Bean
+    public VectorStoreDocumentRetriever vectorStoreDocumentRetriever() {
+        return VectorStoreDocumentRetriever.builder()
+                .vectorStore(pgVectorStore)
+                // todo 测试与修改相似度阈值
+                .similarityThreshold(0.7) // 设置相似度阈值
+                .topK(1) // 返回相关性最高的结果
+                .build();
+    }
 
     /**
      * 创建ChatMemory，用于保存对话历史

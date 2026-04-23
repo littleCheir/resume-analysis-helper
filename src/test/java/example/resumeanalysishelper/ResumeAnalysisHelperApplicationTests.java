@@ -10,6 +10,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.document.Document;
+import org.springframework.ai.rag.Query;
+import org.springframework.ai.rag.retrieval.search.VectorStoreDocumentRetriever;
 import org.springframework.ai.vectorstore.pgvector.PgVectorStore;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -36,6 +38,8 @@ class ResumeAnalysisHelperApplicationTests {
     private PgVectorStore pgVectorStore;
     @Autowired
     private FileParseService fileParseService;
+    @Autowired
+    private VectorStoreDocumentRetriever vectorStoreDocumentRetriever;
 
     @Test
     void contextLoads() {
@@ -89,7 +93,7 @@ class ResumeAnalysisHelperApplicationTests {
 
     @Test
     void testConvertPDF() throws IOException {
-        // 加载文件
+/*        // 加载文件
         ClassPathResource resource = new ClassPathResource("resume/test.pdf");
         MultipartFile multipartFile = new MockMultipartFile(
                 "test.pdf",
@@ -99,11 +103,11 @@ class ResumeAnalysisHelperApplicationTests {
         );
         List<Document> docs = fileParseService.getDocsFromPdf(multipartFile);
         // 写入向量数据库，会自动调用向量模型，生成向量，然后存入向量数据库中
-        pgVectorStore.add(docs);
+        pgVectorStore.add(docs);*/
         // 检索向量数据库，返回结果
-        List<Document> result = pgVectorStore.similaritySearch("帮我返回第八轮对话的内容");
+        List<Document> documents = vectorStoreDocumentRetriever.retrieve(new Query("帮我返回案例十"));
 
-        for (Document document : result) {
+        for (Document document : documents) {
             System.out.println(document.getId());
             System.out.println(document.getScore());
             System.out.println(document.getText());
@@ -140,17 +144,11 @@ class ResumeAnalysisHelperApplicationTests {
     @Test
     void testMemoryInPostGre() {
         String response1 = chatClient.prompt()
-                .user("12 + 15等于几？")
+                .user("那再加2呢")
                 .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, 25))
                 .call()
                 .content();
         System.out.println("AI: " + response1);
-        String response2 = chatClient.prompt()
-                .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, 25))
-                .user("再加3呢？")
-                .call()
-                .content();
-        System.out.println("AI: " + response2);
     }
 
 }
