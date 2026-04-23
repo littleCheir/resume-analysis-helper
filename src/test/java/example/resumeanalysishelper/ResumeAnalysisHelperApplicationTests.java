@@ -137,4 +137,20 @@ class ResumeAnalysisHelperApplicationTests {
         System.out.println("AI: " + response1);
     }
 
+    @Test
+    void testMemoryInPostGre() {
+        String response1 = chatClient.prompt()
+                .user("12 + 15等于几？")
+                .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, 25))
+                .call()
+                .content();
+        System.out.println("AI: " + response1);
+        String response2 = chatClient.prompt()
+                .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, 25))
+                .user("再加3呢？")
+                .call()
+                .content();
+        System.out.println("AI: " + response2);
+    }
+
 }

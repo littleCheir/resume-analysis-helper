@@ -5,8 +5,10 @@ import example.resumeanalysishelper.tools.DateTimeTool;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
+import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.memory.MessageWindowChatMemory;
+import org.springframework.ai.chat.memory.repository.jdbc.JdbcChatMemoryRepository;
 import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.ai.vectorstore.pgvector.PgVectorStore;
@@ -16,7 +18,10 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.core.io.ResourceLoader;
 
 @Configuration
+@RequiredArgsConstructor
 public class ChatClientConfiguration {
+
+    private final JdbcChatMemoryRepository jdbcChatMemoryRepository;
 
     /**
      * 创建ChatMemory，用于保存对话历史
@@ -25,15 +30,23 @@ public class ChatClientConfiguration {
     @Bean
     public ChatMemory chatMemory() {
         return MessageWindowChatMemory.builder()
+                .chatMemoryRepository(jdbcChatMemoryRepository)
                 .maxMessages(5)
                 .build();
     }
 
+    /**
+     * 创建ChatClient，用于与模型进行交互
+     * @param builder
+     * @param chatMemory
+     * @return
+     */
     @Bean
-    @Primary  // 必须加，让全局默认使用这个Bean
     public ChatClient chatClient(ChatClient.Builder builder, ChatMemory chatMemory) {
         return builder
-                .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
+                .defaultAdvisors(
+                        MessageChatMemoryAdvisor.builder(chatMemory).build() // 会话记录
+                )
                 .defaultTools(new DateTimeTool())
                 .build();
     }
