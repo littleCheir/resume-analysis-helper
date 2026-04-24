@@ -2,6 +2,7 @@ package example.resumeanalysishelper.service.impl;
 
 import com.alibaba.fastjson.JSON;
 import example.resumeanalysishelper.common.exception.BusinessException;
+import example.resumeanalysishelper.constant.FileConstant;
 import example.resumeanalysishelper.pojo.entity.AnalysisReport;
 import example.resumeanalysishelper.service.IAIService;
 import example.resumeanalysishelper.service.IAnalysisReportService;
@@ -82,7 +83,7 @@ public class AIServiceImpl implements IAIService {
             AnalysisReport analysisReport = JSON.parseObject(analysis, AnalysisReport.class);
             analysisReport.setCreatedTime(LocalDateTime.now());
             analysisReport.setResumeId(id);
-            analysisReport.setId("an-" + id);
+            analysisReport.setId(FileConstant.ANALYSIS_REPORT_PROFIT + id);
             analysisReport.setFullReportText(analysis);
             analysisReportService.save(analysisReport);
         } catch (Exception e) {

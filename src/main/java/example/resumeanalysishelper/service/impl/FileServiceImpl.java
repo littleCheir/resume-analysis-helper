@@ -2,20 +2,30 @@ package example.resumeanalysishelper.service.impl;
 
 import example.resumeanalysishelper.common.exception.BusinessException;
 import example.resumeanalysishelper.component.FileParseService;
+import example.resumeanalysishelper.constant.FileConstant;
 import example.resumeanalysishelper.constant.FileStatus;
+import example.resumeanalysishelper.pojo.entity.AnalysisReport;
 import example.resumeanalysishelper.pojo.entity.Resume;
 import example.resumeanalysishelper.redis.RedisStreamProducer;
 import example.resumeanalysishelper.pojo.result.Result;
 import example.resumeanalysishelper.service.IFileService;
 import example.resumeanalysishelper.service.IResumeService;
+import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.memory.ChatMemory;
+import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.pgvector.PgVectorStore;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import reactor.core.publisher.Flux;
 
 import java.io.File;
+import java.net.MalformedURLException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.util.Date;
@@ -37,6 +47,8 @@ public class FileServiceImpl implements IFileService {
     private final RedisStreamProducer redisStreamProducer;
     private final FileParseService fileParseService;
     private final PgVectorStore pgVectorStore;
+    private final ChatClient chatClient;
+    private final AnalysisReportServiceImpl analysisReportServiceImpl;
 
     @Override
     public Result<String> upload(MultipartFile file) {
@@ -99,6 +111,40 @@ public class FileServiceImpl implements IFileService {
             }
             log.info("删除文件的所有记录");
             throw new BusinessException("文件保存失败");
+        }
+    }
+
+    /**
+     * 与简历进行对话
+     * @param resumeId
+     * @param userQuestion
+     * @return
+     */
+    @Override
+    public Flux<String> chatWithResume(String resumeId, String userQuestion) {
+        try {
+            // 获取简历与分析报告
+            String resumeContent = resumeService.getById(resumeId).getContent();
+            String reportText = analysisReportServiceImpl.getById(FileConstant.ANALYSIS_REPORT_PROFIT + resumeId).getFullReportText();
+            Map<String, Object> resumeMap = Map.of(
+                    "resumeText", resumeContent,
+                    "reportText", reportText
+            );
+            // 创建系统提示
+            String defaultSystemPrompt = PromptTemplate.builder()
+                    .resource(new UrlResource("classpath:static/DefaultSystemPrompt.st"))
+                    .build()
+                    .render(resumeMap);
+            // 调用AI
+            return chatClient.prompt()
+                    .user(userQuestion)
+                    .system(defaultSystemPrompt)
+                    .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, resumeId))
+                    .stream()
+                    .content();
+        } catch (MalformedURLException e) {
+            log.error("请求ai失败", e);
+            throw new BusinessException("请求ai失败");
         }
     }
 

@@ -151,4 +151,14 @@ class ResumeAnalysisHelperApplicationTests {
         System.out.println("AI: " + response1);
     }
 
+    @Test
+    void testResumeMemory() {
+        String response1 = chatClient.prompt()
+                .user("简历中我叫什么名字？")
+                .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, "2026-04-23_43727ea7ea4e40f6ac608e6ad7c5ebf9_test.md"))
+                .call()
+                .content();
+        System.out.println("AI: " + response1);
+    }
+
 }

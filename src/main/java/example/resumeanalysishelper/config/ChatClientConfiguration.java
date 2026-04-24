@@ -44,7 +44,7 @@ public class ChatClientConfiguration {
     public ChatMemory chatMemory() {
         return MessageWindowChatMemory.builder()
                 .chatMemoryRepository(jdbcChatMemoryRepository)
-                .maxMessages(5)
+                .maxMessages(10) // 数据库中最多保存10条对话
                 .build();
     }
 
