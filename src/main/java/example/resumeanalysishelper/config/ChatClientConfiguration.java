@@ -1,23 +1,20 @@
 package example.resumeanalysishelper.config;
 
-import com.alibaba.cloud.ai.dashscope.spec.DashScopeModel;
+import com.alibaba.cloud.ai.dashscope.chat.DashScopeChatOptions;
+import example.resumeanalysishelper.component.MixChatMemory;
 import example.resumeanalysishelper.tools.DateTimeTool;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
-import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.ai.chat.memory.repository.jdbc.JdbcChatMemoryRepository;
-import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.ai.rag.retrieval.search.VectorStoreDocumentRetriever;
-import org.springframework.ai.vectorstore.VectorStore;
-import org.springframework.ai.vectorstore.VectorStoreRetriever;
 import org.springframework.ai.vectorstore.pgvector.PgVectorStore;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Primary;
-import org.springframework.core.io.ResourceLoader;
 
 @Configuration
 @RequiredArgsConstructor
@@ -25,6 +22,17 @@ public class ChatClientConfiguration {
 
     private final JdbcChatMemoryRepository jdbcChatMemoryRepository;
     private final PgVectorStore pgVectorStore;
+    @Value("${spring.ai.dashscope.summery.options.model}")
+    private String summeryModel;
+
+    @Bean(name="summeryChatClient")
+    public ChatClient summeryChatClient(ChatClient.Builder builder) {
+        return builder
+                .defaultOptions(DashScopeChatOptions.builder()
+                        .model(summeryModel) // 总结模型
+                        .build())
+                .build();
+    }
 
     @Bean
     public VectorStoreDocumentRetriever vectorStoreDocumentRetriever() {
@@ -41,11 +49,14 @@ public class ChatClientConfiguration {
      * @return
      */
     @Bean
-    public ChatMemory chatMemory() {
-        return MessageWindowChatMemory.builder()
-                .chatMemoryRepository(jdbcChatMemoryRepository)
-                .maxMessages(10) // 数据库中最多保存10条对话
-                .build();
+    public ChatMemory chatMemory(@Qualifier("summeryChatClient") ChatClient summeryChatClient) {
+        return new MixChatMemory(
+                jdbcChatMemoryRepository,
+                500,
+                20,
+                summeryChatClient,
+                10
+        );
     }
 
     /**
